@@ -1,5 +1,5 @@
 library(tidyverse)
-library(ggplot2);
+library(ggplot2);theme_set(theme_bw(base_size = 10))
 library(readxl)
 library(broom)
 library(janitor)
@@ -33,46 +33,62 @@ birds <- (dat
             |> filter(class == "Aves")
 )
 
-#############################
-### Models for question 1 ###
-#############################
+###################
+### Model 1 & 2 ###
+###################
 # mammals
 mamMod <- lm(log(fmr_k_j_d) ~ log(mass_g) + temp_c, data = mammals)
 
 check_model(mamMod)
 
-print(
+print( # get estimates and confidence intervals
   tidy(mamMod, conf.int = TRUE)
   |> select(term, estimate, conf.low, conf.high)
 )
 
-augMaves <- augment(mavesMod, interval = "confidence") 
 # birds
 birdMod <- lm(log(fmr_k_j_d) ~ log(mass_g) + temp_c, data = birds)
 
 check_model(birdMod)
 
-############################
-### Plots for question 1 ###
-############################
+print( # get estimates and confidence intervals
+  tidy(birdMod, conf.int = TRUE)
+  |> select(term, estimate, conf.low, conf.high)
+)
 
-#############################
-### Models for question 2 ###
-#############################
+##############################
+### Plots for models 1 & 2 ###
+##############################
+#temperature and birds + mammals
+
+print(ggplot(data = dat, aes(x = temp_c, y = log(fmr_k_j_d), colour = class))
+      + geom_point()
+      + geom_smooth(
+        method = "lm"
+        , formula = y~x
+        , se = TRUE
+      )
+      + xlab("Temperature (Celcius)")
+      + ylab("log of FMR (kJ/day)")
+)
+
+################
+### Models 3 ###
+################
 mavesMod <- lm(log(fmr_k_j_d) ~ log(mass_g)*class + temp_c, data = dat)
 
 check_model(mavesMod)
 
-print(
+print( # get estimates and confidence intervals
   tidy(mavesMod, conf.int = TRUE)
   |> select(term, estimate, conf.low, conf.high)
 )
 
-augMaves <- augment(mavesMod, interval = "confidence") 
+augMaves <- augment(mavesMod, interval = "confidence") # saves confidence intervals
 
-############################
-### Plots for question 2 ###
-############################
+#########################
+### Plots for model 3 ###
+#########################
 
 # Graph with non constant temp included in model 
 print(ggplot(data = dat, aes(x = log(mass_g), y = log(fmr_k_j_d), color=class))
@@ -98,4 +114,6 @@ print(ggplot(data = dat, aes(x = log(mass_g), y = log(fmr_k_j_d), color=class))
           , formula = y~x
           , se = TRUE
       )
+      + xlab("log of mass (g)")
+      + ylab("log of FMR (kJ/day)")
 )
